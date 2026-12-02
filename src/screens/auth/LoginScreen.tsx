@@ -9,7 +9,8 @@ import { useTheme } from '@/styles/theme';
 import { Button, Input } from '@/components/ui';
 import { ZekvoltLogo } from '@/components/logo/ZekvoltLogo';
 import Icon from '@/components/icons/Icon';
-import { signIn } from '@/services/auth.service';
+import { resendConfirmationEmail, sendPasswordResetEmail, signIn } from '@/services/auth.service';
+import { showAppAlert } from '@/components/ui/AppAlert';
 import { ZekvoltError } from '@/types';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { AuthStackParamList } from '@/types';
@@ -25,7 +26,37 @@ export default function LoginScreen() {
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [canResend, setCanResend] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [resendDone, setResendDone] = useState(false);
 
+  const handleResend = async () => {
+    if (!email.trim()) return;
+    setResending(true);
+    const { error } = await resendConfirmationEmail(email.trim());
+    setResending(false);
+    if (error) {
+      setErrorMsg(error.message);
+      return;
+    }
+    setResendDone(true);
+  };
+
+  const handleForgotPassword = async () => {
+    if (!email.trim()) {
+      setErrorMsg('Escribe tu correo electrónico arriba para enviarte el enlace de recuperación.');
+      return;
+    }
+    const { error } = await sendPasswordResetEmail(email.trim());
+    if (error) {
+      setErrorMsg(error.message);
+      return;
+    }
+    showAppAlert(
+      'Correo enviado',
+      'Si existe una cuenta con ese correo, recibirás un enlace para restablecer tu contraseña. Revisa también la carpeta de spam.'
+    );
+  };
   const handleLogin = async () => {
     if (!email.trim() || !pass.trim()) {
       setErrorMsg('Por favor completa todos los campos');
@@ -42,6 +73,8 @@ export default function LoginScreen() {
     } catch (err) {
       const message = err instanceof ZekvoltError ? err.message : 'Error al iniciar sesión';
       setErrorMsg(message);
+      setCanResend(err instanceof ZekvoltError && err.code === 'email_not_confirmed');
+      setResendDone(false);
     } finally {
       setLoading(false);
     }
@@ -104,6 +137,20 @@ export default function LoginScreen() {
             </View>
           ) : null}
 
+          {canResend && (
+            <TouchableOpacity
+              onPress={handleResend}
+              disabled={resending || resendDone}
+              accessibilityRole="button"
+              accessibilityLabel="Reenviar correo de confirmación"
+              style={{ alignSelf: 'flex-start', marginBottom: 16, paddingVertical: 4 }}
+            >
+              <Text style={{ color: theme.cyan, fontSize: 13, fontWeight: '600' }}>
+                {resendDone ? 'Correo reenviado ✓' : resending ? 'Enviando...' : 'Reenviar correo de confirmación'}
+              </Text>
+            </TouchableOpacity>
+          )}
+
           <Input
             label="Correo electrónico"
             icon="mail"
@@ -129,7 +176,7 @@ export default function LoginScreen() {
             onSubmitEditing={handleLogin}
           />
 
-          <TouchableOpacity style={{ alignSelf: 'flex-end', marginBottom: 24 }}>
+          <TouchableOpacity onPress={handleForgotPassword} accessibilityRole="button" accessibilityLabel="Recuperar contraseña" style={{ alignSelf: 'flex-end', marginBottom: 24 }}>
             <Text style={{ color: theme.cyan, fontSize: 13 }}>¿Olvidaste tu contraseña?</Text>
           </TouchableOpacity>
 

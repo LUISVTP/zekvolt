@@ -50,9 +50,9 @@ export function useAuth() {
   }, []);
 
   const register = useCallback(async (email: string, password: string) => {
-    const { data, error } = await signUp(email, password);
+    const { user, error } = await signUp(email, password);
     if (error) throw error;
-    return data;
+    return user;
   }, []);
 
   const logout = useCallback(async () => {

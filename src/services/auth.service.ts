@@ -10,15 +10,40 @@ export interface AuthResult<T> {
   error: ZekvoltError | null;
 }
 
-function mapSupabaseError(error: Error): ZekvoltError {
-  const messages: Record<string, string> = {
-    'Invalid login credentials': 'Correo o contraseña incorrectos',
-    'Email not confirmed': 'Debes confirmar tu correo electrónico',
-    'User already registered': 'Este correo ya está registrado',
-    'Password should be at least 6 characters': 'La contraseña debe tener al menos 6 caracteres',
-    'Unable to validate email address: invalid format': 'Formato de correo inválido',
-  };
-  return new ZekvoltError('AUTH_ERROR', messages[error.message] ?? error.message);
+interface SupabaseErrorLike {
+  message: string;
+  code?: string;
+  status?: number;
+}
+
+const ERROR_MESSAGES: Record<string, string> = {
+  invalid_credentials:
+    'Correo o contraseña incorrectos. Si acabas de registrarte, confirma tu correo antes de iniciar sesión.',
+  email_not_confirmed: 'Debes confirmar tu correo electrónico antes de iniciar sesión.',
+  user_already_exists: 'Este correo ya está registrado. Inicia sesión o recupera tu contraseña.',
+  email_exists: 'Este correo ya está registrado. Inicia sesión o recupera tu contraseña.',
+  weak_password: 'La contraseña es demasiado débil. Usa al menos 6 caracteres.',
+  invalid_email: 'El correo no tiene un formato válido.',
+  email_address_invalid: 'El correo no tiene un formato válido.',
+  signup_disabled: 'El registro de nuevas cuentas está deshabilitado.',
+  over_email_send_rate_limit: 'Se enviaron demasiados correos. Espera unos minutos e intenta de nuevo.',
+  over_request_rate_limit: 'Demasiados intentos. Espera unos minutos e intenta de nuevo.',
+};
+
+const LEGACY_MESSAGES: Record<string, string> = {
+  'Invalid login credentials': ERROR_MESSAGES.invalid_credentials,
+  'Email not confirmed': ERROR_MESSAGES.email_not_confirmed,
+  'User already registered': ERROR_MESSAGES.user_already_exists,
+  'Password should be at least 6 characters': ERROR_MESSAGES.weak_password,
+  'Unable to validate email address: invalid format': ERROR_MESSAGES.invalid_email,
+  'Email rate limit exceeded': ERROR_MESSAGES.over_email_send_rate_limit,
+};
+
+function mapSupabaseError(error: SupabaseErrorLike): ZekvoltError {
+  const code = error.code ?? 'AUTH_ERROR';
+  const message =
+    ERROR_MESSAGES[code] ?? LEGACY_MESSAGES[error.message] ?? error.message;
+  return new ZekvoltError(code, message);
 }
 
 // Helper para convertir tipos de Supabase a nuestros tipos
@@ -44,11 +69,47 @@ function mapSession(supabaseSession: any): Session {
   };
 }
 
-export async function signUp(email: string, password: string): Promise<AuthResult<User>> {
+export interface SignUpResult {
+  user: User | null;
+  /** true si hay que confirmar el correo antes de poder iniciar sesión */
+  needsEmailConfirmation: boolean;
+  /** true si el correo ya estaba registrado (Supabase no lo revela con un error) */
+  alreadyRegistered: boolean;
+  error: ZekvoltError | null;
+}
+
+export async function signUp(email: string, password: string): Promise<SignUpResult> {
   const supabase = getSupabaseClient();
   const { data, error } = await supabase.auth.signUp({ email, password });
+
+  if (error) {
+    return {
+      user: null,
+      needsEmailConfirmation: false,
+      alreadyRegistered: false,
+      error: mapSupabaseError(error),
+    };
+  }
+
+  // Supabase devuelve identities vacío cuando el correo ya está registrado
+  // (por seguridad no lanza error). Sin sesión significa que debe confirmar.
+  const identities = (data.user as { identities?: unknown[] } | null)?.identities;
+  const alreadyRegistered = Array.isArray(identities) && identities.length === 0;
+
+  return {
+    user: data.user ? mapUser(data.user) : null,
+    needsEmailConfirmation: !data.session,
+    alreadyRegistered,
+    error: null,
+  };
+}
+
+/** Reenvía el correo de confirmación de una cuenta registrada. */
+export async function resendConfirmationEmail(email: string): Promise<AuthResult<void>> {
+  const supabase = getSupabaseClient();
+  const { error } = await supabase.auth.resend({ type: 'signup', email });
   if (error) return { data: null, error: mapSupabaseError(error) };
-  return { data: data.user ? mapUser(data.user) : null, error: null };
+  return { data: null, error: null };
 }
 
 export async function signIn(email: string, password: string): Promise<AuthResult<User>> {

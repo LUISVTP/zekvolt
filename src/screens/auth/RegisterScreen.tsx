@@ -40,14 +40,28 @@ export default function RegisterScreen() {
     setErrorMsg('');
 
     try {
-      const { error } = await signUp(email.trim(), pass);
+      const { error, needsEmailConfirmation, alreadyRegistered } = await signUp(email.trim(), pass);
       if (error) throw error;
 
-      showAppAlert(
-        'Cuenta creada',
-        'Tu cuenta fue creada exitosamente. Inicia sesión para continuar.',
-        [{ text: 'OK', onPress: () => navigation.navigate('Login') }]
-      );
+      if (alreadyRegistered) {
+        showAppAlert(
+          'Correo ya registrado',
+          'Ya existe una cuenta con este correo. Inicia sesión con tu contraseña o usa "¿Olvidaste tu contraseña?" en la pantalla de inicio de sesión.',
+          [{ text: 'Ir a iniciar sesión', onPress: () => navigation.navigate('Login') }]
+        );
+      } else if (needsEmailConfirmation) {
+        showAppAlert(
+          'Confirma tu correo',
+          `Creamos tu cuenta, pero falta confirmar el correo.\n\nEnviamos un enlace a ${email.trim()}. Ábrelo y luego inicia sesión. Si no lo ves, revisa la carpeta de spam.`,
+          [{ text: 'Entendido', onPress: () => navigation.navigate('Login') }]
+        );
+      } else {
+        showAppAlert(
+          'Cuenta creada',
+          'Tu cuenta está lista. Ya puedes usar Zekvolt.',
+          [{ text: 'Continuar' }]
+        );
+      }
     } catch (err) {
       const message = err instanceof ZekvoltError ? err.message : 'Error al crear cuenta';
       setErrorMsg(message);
