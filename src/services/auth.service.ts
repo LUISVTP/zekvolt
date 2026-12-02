@@ -112,6 +112,22 @@ export async function resendConfirmationEmail(email: string): Promise<AuthResult
   return { data: null, error: null };
 }
 
+/** Verifica el código de 6 dígitos enviado al registrarse. */
+export async function verifySignupOtp(email: string, token: string): Promise<AuthResult<User>> {
+  const supabase = getSupabaseClient();
+  const { data, error } = await supabase.auth.verifyOtp({ email, token, type: 'signup' });
+  if (error) return { data: null, error: mapSupabaseError(error) };
+  return { data: data.user ? mapUser(data.user) : null, error: null };
+}
+
+/** Verifica el código de 6 dígitos enviado para recuperar la contraseña. */
+export async function verifyRecoveryOtp(email: string, token: string): Promise<AuthResult<User>> {
+  const supabase = getSupabaseClient();
+  const { data, error } = await supabase.auth.verifyOtp({ email, token, type: 'recovery' });
+  if (error) return { data: null, error: mapSupabaseError(error) };
+  return { data: data.user ? mapUser(data.user) : null, error: null };
+}
+
 export async function signIn(email: string, password: string): Promise<AuthResult<User>> {
   const supabase = getSupabaseClient();
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });

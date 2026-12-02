@@ -50,11 +50,7 @@ export default function RegisterScreen() {
           [{ text: 'Ir a iniciar sesión', onPress: () => navigation.navigate('Login') }]
         );
       } else if (needsEmailConfirmation) {
-        showAppAlert(
-          'Confirma tu correo',
-          `Creamos tu cuenta, pero falta confirmar el correo.\n\nEnviamos un enlace a ${email.trim()}. Ábrelo y luego inicia sesión. Si no lo ves, revisa la carpeta de spam.`,
-          [{ text: 'Entendido', onPress: () => navigation.navigate('Login') }]
-        );
+        navigation.navigate('VerifyEmail', { email: email.trim(), type: 'signup' });
       } else {
         showAppAlert(
           'Cuenta creada',

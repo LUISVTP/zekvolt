@@ -21,6 +21,7 @@ function RootNavigatorInner() {
   const [screen, setScreen] = useState<'splash' | 'auth' | 'main'>('splash');
   const [authInitial, setAuthInitial] = useState<'Login' | 'Setup'>('Login');
   const [pendingUserId, setPendingUserId] = useState<string | null>(null);
+  const [authKey, setAuthKey] = useState(0);
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [appliances, setAppliances] = useState<Appliance[]>([]);
@@ -41,11 +42,13 @@ function RootNavigatorInner() {
         // Sin perfil: el usuario necesita completar el onboarding (Setup)
         setAuthInitial('Setup');
         setPendingUserId(userId);
+        setAuthKey(key => key + 1);
         setScreen('auth');
       }
     } catch (error) {
       console.error('Error loading user data:', error);
       setAuthInitial('Login');
+      setAuthKey(key => key + 1);
       setScreen('auth');
     }
   }, []);
@@ -74,6 +77,7 @@ function RootNavigatorInner() {
         await loadUserData(data.user.id);
       } else {
         setAuthInitial('Login');
+        setAuthKey(key => key + 1);
         setScreen('auth');
       }
       setInitializing(false);
@@ -93,6 +97,7 @@ function RootNavigatorInner() {
         setProfile(null);
         setAppliances([]);
         setAuthInitial('Login');
+        setAuthKey(key => key + 1);
         setScreen('auth');
       }
     });
@@ -145,6 +150,7 @@ function RootNavigatorInner() {
     <NavigationContainer>
       {screen === 'auth' ? (
         <AuthNavigator
+          key={`auth-${authKey}`}
           initialRouteName={authInitial}
           userId={pendingUserId ?? undefined}
           onSetupComplete={uid => loadUserData(uid)}

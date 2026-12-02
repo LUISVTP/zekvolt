@@ -103,6 +103,7 @@ export type AuthStackParamList = {
   Register: undefined;
   Setup: undefined;
   Splash: undefined;
+  VerifyEmail: { email: string; type: 'signup' | 'recovery' };
 };
 
 export type MainTabParamList = {

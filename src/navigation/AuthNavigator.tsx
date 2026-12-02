@@ -8,17 +8,12 @@ import LoginScreen from '@/screens/auth/LoginScreen';
 import RegisterScreen from '@/screens/auth/RegisterScreen';
 import SetupScreen from '@/screens/auth/SetupScreen';
 import SplashScreen from '@/screens/auth/SplashScreen';
+import VerifyEmailScreen from '@/screens/auth/VerifyEmailScreen';
+import type { AuthStackParamList } from '@/types';
 
-type AuthStackParams = {
-  Login: undefined;
-  Register: undefined;
-  Setup: undefined;
-  Splash: undefined;
-};
+const AuthStack = createNativeStackNavigator<AuthStackParamList>();
 
-const AuthStack = createNativeStackNavigator<AuthStackParams>();
-
-function SplashRoute({ navigation }: NativeStackScreenProps<AuthStackParams, 'Splash'>) {
+function SplashRoute({ navigation }: NativeStackScreenProps<AuthStackParamList, 'Splash'>) {
   return <SplashScreen onDone={() => navigation.replace('Login')} />;
 }
 
@@ -34,8 +29,9 @@ export function AuthNavigator({ initialRouteName = 'Splash', userId, onSetupComp
       <AuthStack.Screen name="Splash" component={SplashRoute} />
       <AuthStack.Screen name="Login" component={LoginScreen} />
       <AuthStack.Screen name="Register" component={RegisterScreen} />
+      <AuthStack.Screen name="VerifyEmail" component={VerifyEmailScreen} />
       <AuthStack.Screen name="Setup">
-        {(props: NativeStackScreenProps<AuthStackParams, 'Setup'>) => (
+        {(props: NativeStackScreenProps<AuthStackParamList, 'Setup'>) => (
           <SetupScreen {...props} userId={userId} onSetupComplete={onSetupComplete} />
         )}
       </AuthStack.Screen>
