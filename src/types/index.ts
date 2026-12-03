@@ -24,6 +24,7 @@ export interface Profile {
   city: string;            // Departamento / Ciudad
   estrato: number;         // 1-6
   company: string;         // Empresa distribuidora
+  privacy_accepted_at?: string | null; // consentimiento Ley 1581
   created_at: string;
   updated_at: string;
 }

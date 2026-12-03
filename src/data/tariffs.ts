@@ -6,6 +6,12 @@ export interface TariffData {
   [company: string]: number[]; // [E1, E2, E3, E4, E5, E6]
 }
 
+// ─── Vigencia y responsable de las tarifas (RNF-17) ────────────────────
+// Actualizar estos valores cada mes junto con la tabla TARIFFS.
+export const TARIFFS_UPDATED_AT = '2026-11-01';
+export const TARIFFS_UPDATED_LABEL = 'noviembre de 2026';
+export const TARIFFS_RESPONSIBLE = 'Equipo Zekvolt';
+
 export const TARIFFS: TariffData = {
   // Zona No Interconectada (ZNI)
   'ENAM': [352.48, 420.16, 790.11, 929.54, 1115.45, 1115.45],

@@ -8,9 +8,10 @@ import { Text } from '@/components/ui/AppText';
 import { useTheme, FONT_SCALE_OPTIONS } from '@/styles/theme';
 import { useTutorial } from '@/components/tutorial/TutorialOverlay';
 import { TourCallout } from '@/components/tutorial/TourCallout';
+import { PrivacyPolicyModal } from '@/components/legal/PrivacyPolicyModal';
 import { Button, Input, Select } from '@/components/ui';
 import { getDepartmentOptions, getStratumOptions, getCompanyOptions } from '@/data/companies';
-import { getTariffForStratum, formatCOP } from '@/data/tariffs';
+import { getTariffForStratum, formatCOP, TARIFFS_UPDATED_LABEL, TARIFFS_RESPONSIBLE } from '@/data/tariffs';
 import Icon from '@/components/icons/Icon';
 import type { Profile } from '@/types';
 
@@ -48,6 +49,7 @@ export const SettingsForm = ({
   const [newPassword, setNewPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
   const [pwSaving, setPwSaving] = useState(false);
+  const [showPrivacy, setShowPrivacy] = useState(false);
 
   const companies = editCity ? getCompanyOptions(editCity) : [];
   const canSaveProfile = editCity && editEstrato && editCompany;
@@ -471,6 +473,40 @@ export const SettingsForm = ({
               </View>
               <Icon name="chevronRight" size={18} color={theme.textMuted} />
             </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => setShowPrivacy(true)}
+              accessibilityRole="button"
+              accessibilityLabel="Ver política de privacidad"
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                paddingVertical: 10,
+                borderTopWidth: 1,
+                borderTopColor: theme.border,
+                marginTop: 4,
+              }}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                <View
+                  style={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: 20,
+                    backgroundColor: theme.goldDim,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Icon name="lock" size={20} color={theme.gold} />
+                </View>
+                <View>
+                  <Text style={{ fontSize: 15, fontWeight: '600', color: theme.text }}>Política de privacidad</Text>
+                  <Text style={{ fontSize: 12, color: theme.textMuted }}>Cómo tratamos tus datos (Ley 1581)</Text>
+                </View>
+              </View>
+              <Icon name="chevronRight" size={18} color={theme.textMuted} />
+            </TouchableOpacity>
           </View>
 
           {/* Versión de la app */}
@@ -481,9 +517,14 @@ export const SettingsForm = ({
             <Text style={{ color: theme.textSub, fontSize: 11, marginTop: 4 }}>
               Regulación Eléctrica Residencial
             </Text>
+            <Text style={{ color: theme.textSub, fontSize: 10, marginTop: 6, textAlign: 'center' }}>
+              Tarifas de {TARIFFS_UPDATED_LABEL} · Responsable: {TARIFFS_RESPONSIBLE}
+            </Text>
           </View>
         </View>
       </ScrollView>
+
+      <PrivacyPolicyModal visible={showPrivacy} onClose={() => setShowPrivacy(false)} />
     </KeyboardAvoidingView>
   );
 };

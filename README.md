@@ -94,6 +94,7 @@ docs/           # Documentación: arquitectura, datos, IA, requisitos, pruebas
 - [Flujo de visión IA](docs/flujo-ia.md)
 - [Requisitos](docs/requisitos.md)
 - [Pruebas](docs/pruebas.md)
+- [Operación, tarifas y respaldos](docs/operacion.md)
 - [Releases históricas](RELEASES.md)
 - [Changelog](CHANGELOG.md)
 

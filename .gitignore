@@ -52,3 +52,6 @@ yarn-error.*
 Thumbs.db
 ehthumbs.db
 Desktop.ini
+
+# respaldos locales de la base de datos
+backups/

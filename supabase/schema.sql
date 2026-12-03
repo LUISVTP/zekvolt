@@ -7,9 +7,14 @@ create table if not exists public.profiles (
   city text not null,
   estrato integer not null check (estrato between 1 and 6),
   company text not null,
+  privacy_accepted_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Columna de consentimiento para bases ya creadas
+alter table public.profiles
+  add column if not exists privacy_accepted_at timestamptz;
 
 -- Tabla de electrodomésticos por usuario
 create table if not exists public.electrodomesticos (

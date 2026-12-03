@@ -10,6 +10,7 @@ import { Button, Select } from '@/components/ui';
 import Icon from '@/components/icons/Icon';
 import { getDepartmentOptions, getStratumOptions, getCompanyOptions } from '@/data/companies';
 import { getTariffForStratum, formatCOP } from '@/data/tariffs';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createProfile } from '@/services/profile.service';
 import { ZekvoltError } from '@/types';
 
@@ -38,7 +39,13 @@ export default function SetupScreen({ userId, onSetupComplete }: SetupScreenProp
 
     setLoading(true);
     try {
-      const profileData = { city, estrato: parseInt(estrato), company };
+      const privacyAcceptedAt = await AsyncStorage.getItem('zekvolt/privacy/acceptedAt');
+      const profileData = {
+        city,
+        estrato: parseInt(estrato),
+        company,
+        privacy_accepted_at: privacyAcceptedAt,
+      };
       const { error } = await createProfile(userId, profileData);
       if (error) throw error;
 

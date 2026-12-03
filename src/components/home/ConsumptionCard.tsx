@@ -5,6 +5,7 @@ import React from 'react';
 import {View, StyleProp, ViewStyle} from 'react-native';
 import { Text } from '@/components/ui/AppText';
 import { formatCOP, formatKwh } from '@/utils/formatters';
+import { TARIFFS_UPDATED_LABEL } from '@/data/tariffs';
 import { useTheme } from '@/styles/theme';
 
 interface ConsumptionCardProps {
@@ -75,6 +76,10 @@ export const ConsumptionCard = ({
           </Text>
         </View>
       </View>
+
+      <Text style={{ fontSize: 10, color: theme.textSub, marginTop: 12 }}>
+        Tarifas de {TARIFFS_UPDATED_LABEL}
+      </Text>
     </View>
   );
 };
