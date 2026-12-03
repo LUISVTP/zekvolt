@@ -26,26 +26,27 @@ export const TopConsumers = ({ appliances, totalKwh, onOpenCharts, style }: TopC
 
   if (top.length === 0) {
     return (
-      <View
-        style={[
-          {
+      <View style={style}>
+        <TourCallout section="home" />
+
+        <View
+          style={{
             backgroundColor: theme.cyanDim,
             borderWidth: 1,
             borderColor: theme.cyanMid,
             borderRadius: 12,
             padding: 16,
             alignItems: 'center',
-          },
-          style,
-        ]}
-      >
-        <Icon name="zap" size={24} color={theme.cyan} />
-        <Text style={{ color: theme.cyan, fontSize: 14, fontWeight: '600', marginTop: 8 }}>
-          Sin electrodomésticos
-        </Text>
-        <Text style={{ color: theme.textMuted, fontSize: 12, marginTop: 4, textAlign: 'center' }}>
-          Ve a la pestaña &quot;Aparatos&quot; para agregar tu primer electrodoméstico
-        </Text>
+          }}
+        >
+          <Icon name="zap" size={24} color={theme.cyan} />
+          <Text style={{ color: theme.cyan, fontSize: 14, fontWeight: '600', marginTop: 8 }}>
+            Sin electrodomésticos
+          </Text>
+          <Text style={{ color: theme.textMuted, fontSize: 12, marginTop: 4, textAlign: 'center' }}>
+            Ve a la pestaña &quot;Aparatos&quot; para agregar tu primer electrodoméstico
+          </Text>
+        </View>
       </View>
     );
   }

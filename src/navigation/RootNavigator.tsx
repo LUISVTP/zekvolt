@@ -86,13 +86,20 @@ function RootNavigatorInner() {
 
     init();
 
-    // Escuchar cambios de autenticación
-    const { data: { subscription } } = onAuthChange(async (event, newSession) => {
+    // Escuchar cambios de autenticación.
+    // El callback debe ser síncrono: hacer consultas a Supabase dentro de él
+    // puede bloquear el cambio de sesión. Por eso loadUserData se difiere.
+    const { data: { subscription } } = onAuthChange((event, newSession) => {
       if (!mounted) return;
       setSession(newSession);
 
       if (event === 'SIGNED_IN' && newSession) {
-        await loadUserData(newSession.user.id);
+        const userId = newSession.user.id;
+        setTimeout(() => {
+          if (mounted) {
+            void loadUserData(userId);
+          }
+        }, 0);
       }
       if (event === 'SIGNED_OUT') {
         setProfile(null);
