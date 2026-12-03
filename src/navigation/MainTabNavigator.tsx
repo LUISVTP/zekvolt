@@ -2,8 +2,7 @@
 // Navegador principal con bottom tabs
 
 import React from 'react';
-import { BottomTabBar, createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { View } from 'react-native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '@/styles/theme';
 import Icon, { type IconName } from '@/components/icons/Icon';
@@ -12,7 +11,6 @@ import AppliancesScreen from '@/screens/main/AppliancesScreen';
 import ScanScreen from '@/screens/main/ScanScreen';
 import MeterScreen from '@/screens/main/MeterScreen';
 import SettingsScreen from '@/screens/main/SettingsScreen';
-import { useTourTarget } from '@/components/tutorial/TourTarget';
 
 type MainTabParamList = {
   Home: undefined;
@@ -46,7 +44,6 @@ export function MainTabNavigator({
   onUpdateProfile,
 }: MainTabNavigatorProps) {
   const { theme, dark: darkMode, fontScale } = useTheme();
-  const tabBarRef = useTourTarget('tabbar');
 
   const tabLabels: Record<keyof MainTabParamList, string> = {
     Home: 'Inicio',
@@ -59,11 +56,6 @@ export function MainTabNavigator({
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.bg }}>
     <MainTab.Navigator
-      tabBar={props => (
-        <View ref={tabBarRef} collapsable={false}>
-          <BottomTabBar {...props} />
-        </View>
-      )}
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarLabel: tabLabels[route.name],

@@ -13,7 +13,7 @@ import { calculateTotalMonthlyKwh, calculateEstimatedBill, enrichAppliance } fro
 import { getTariffForStratum } from '@/data/tariffs';
 import { formatCOP, formatKwh } from '@/utils/formatters';
 import { lookupModelByText } from '@/services/vision.service';
-import { useTourTarget } from '@/components/tutorial/TourTarget';
+import { TourCallout } from '@/components/tutorial/TourCallout';
 import type { ApplianceWithComputed } from '@/types';
 
 interface AppliancesScreenProps {
@@ -34,7 +34,6 @@ export default function AppliancesScreen({
   onRemoveAppliance,
 }: AppliancesScreenProps) {
   const { theme } = useTheme();
-  const addButtonRef = useTourTarget('appliances.add');
 
   const [showAddModal, setShowAddModal] = useState(false);
 
@@ -71,11 +70,13 @@ export default function AppliancesScreen({
             <Text style={{ fontSize: 22, fontWeight: '700', color: theme.text }}>Electrodomésticos</Text>
             <Text style={{ fontSize: 13, color: theme.textMuted }}>{appliances.length} registrados</Text>
           </View>
-          <Button ref={addButtonRef} onPress={() => setShowAddModal(true)} fullWidth={false} style={{ paddingVertical: 10, paddingHorizontal: 16 }}>
+          <Button onPress={() => setShowAddModal(true)} fullWidth={false} style={{ paddingVertical: 10, paddingHorizontal: 16 }}>
             <Icon name="plus" size={16} color={theme.bg} />
             <Text style={{ color: theme.bg, fontWeight: '700', fontSize: 13 }}>Agregar</Text>
           </Button>
         </View>
+
+        <TourCallout section="appliances" />
 
         {/* Resumen superior */}
         <View style={{ backgroundColor: theme.card, borderWidth: 1, borderColor: theme.border, borderRadius: 14, padding: 16, marginBottom: 20, flexDirection: 'row', justifyContent: 'space-between' }}>

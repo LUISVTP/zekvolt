@@ -6,7 +6,7 @@ import {View, StyleProp, ViewStyle, TouchableOpacity, Image} from 'react-native'
 import { Text } from '@/components/ui/AppText';
 import { CameraView as ExpoCameraView, useCameraPermissions } from 'expo-camera';
 import { useTheme } from '@/styles/theme';
-import { useTourTarget } from '@/components/tutorial/TourTarget';
+import { TourCallout } from '@/components/tutorial/TourCallout';
 import Icon from '@/components/icons/Icon';
 import { Button } from '@/components/ui';
 
@@ -42,8 +42,6 @@ export const CameraView = ({
   error,
 }: CameraViewProps) => {
   const { theme } = useTheme();
-  const captureRef = useTourTarget('scan.capture');
-  const galleryRef = useTourTarget('scan.gallery');
   const [permission, requestPermission] = useCameraPermissions();
   const hasPermission = permission?.granted;
 
@@ -151,6 +149,10 @@ export const CameraView = ({
         )}
       </View>
 
+      <View style={{ paddingHorizontal: 20 }}>
+        <TourCallout section="scan" />
+      </View>
+
       {/* Controles */}
       <View style={{ padding: 20, gap: 16 }}>
         {capturedImage ? (
@@ -183,11 +185,11 @@ export const CameraView = ({
           </View>
         ) : (
           <View style={{ flexDirection: 'row', gap: 12 }}>
-            <Button ref={captureRef} onPress={onTakePicture} style={{ flex: 1 }}>
+            <Button onPress={onTakePicture} style={{ flex: 1 }}>
               <Icon name="camera" size={18} color={theme.bg} />
               <Text style={{ color: theme.bg, fontSize: 15, fontWeight: '700' }}>Tomar foto</Text>
             </Button>
-            <Button ref={galleryRef} variant="ghost" onPress={onGalleryPress} style={{ flex: 1 }}>
+            <Button variant="ghost" onPress={onGalleryPress} style={{ flex: 1 }}>
               <Icon name="image" size={18} color={theme.cyan} />
               <Text style={{ color: theme.cyan, fontSize: 15, fontWeight: '700' }}>Galería</Text>
             </Button>

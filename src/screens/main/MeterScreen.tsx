@@ -11,7 +11,7 @@ import { ZekvoltLogo } from '@/components/logo/ZekvoltLogo';
 import Icon from '@/components/icons/Icon';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getTariffForStratum, formatCOP } from '@/data/tariffs';
-import { useTourTarget } from '@/components/tutorial/TourTarget';
+import { TourCallout } from '@/components/tutorial/TourCallout';
 import { calculateTotalMonthlyKwh, calculateEstimatedBill } from '@/utils/calculations';
 
 const STORAGE_KEY_READING = 'lastMeterReading';
@@ -47,8 +47,6 @@ function formatDate(iso: string): string {
 
 export default function MeterScreen({ profile, appliances }: MeterScreenProps) {
   const { theme, fontScale } = useTheme();
-  const inputRef = useTourTarget('meter.input');
-  const saveRef = useTourTarget('meter.save');
   const tariff = getTariffForStratum(profile.company, profile.estrato);
 
   const [previousReading, setPreviousReading] = useState<number | null>(null);
@@ -185,8 +183,6 @@ export default function MeterScreen({ profile, appliances }: MeterScreenProps) {
           </Text>
 
           <View
-            ref={inputRef}
-            collapsable={false}
             style={{
               flexDirection: 'row',
               alignItems: 'center',
@@ -250,8 +246,9 @@ export default function MeterScreen({ profile, appliances }: MeterScreenProps) {
             </View>
           )}
 
+          <TourCallout section="meter" />
+
           <Button
-            ref={saveRef}
             onPress={handleSaveReading}
             disabled={!canSave || saving}
             accessibilityLabel="Guardar lectura del medidor"
