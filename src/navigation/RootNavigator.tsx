@@ -13,6 +13,7 @@ import { addAppliance, getAppliances, removeAppliance } from '@/services/applian
 import type { Profile, Appliance, Session } from '@/types';
 import AuthNavigator from './AuthNavigator';
 import MainTabNavigator from './MainTabNavigator';
+import { navigationRef } from './navigationRef';
 
 function RootNavigatorInner() {
   const { dark: darkMode } = useTheme();
@@ -147,7 +148,7 @@ function RootNavigatorInner() {
   }
 
   return (
-    <NavigationContainer>
+    <NavigationContainer ref={navigationRef}>
       {screen === 'auth' ? (
         <AuthNavigator
           key={`auth-${authKey}`}
