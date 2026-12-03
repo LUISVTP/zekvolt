@@ -5,6 +5,7 @@ import React from 'react';
 import {TouchableOpacity, View, StyleProp, ViewStyle} from 'react-native';
 import { Text } from '@/components/ui/AppText';
 import Icon from '@/components/icons/Icon';
+import { useTourTarget } from '@/components/tutorial/TourTarget';
 import { formatKwh, formatCOP } from '@/utils/formatters';
 import { useTheme } from '@/styles/theme';
 import type { ApplianceWithComputed } from '@/types';
@@ -18,6 +19,7 @@ interface TopConsumersProps {
 
 export const TopConsumers = ({ appliances, totalKwh, onOpenCharts, style }: TopConsumersProps) => {
   const { theme } = useTheme();
+  const chartsRef = useTourTarget('home.charts');
 
   const top = [...appliances]
     .sort((a, b) => b.monthlyKwh - a.monthlyKwh)
@@ -64,6 +66,7 @@ export const TopConsumers = ({ appliances, totalKwh, onOpenCharts, style }: TopC
         </Text>
         {onOpenCharts && (
           <TouchableOpacity
+            ref={chartsRef}
             onPress={onOpenCharts}
             accessibilityRole="button"
             accessibilityLabel="Ver gráficas de consumo"

@@ -13,6 +13,7 @@ import { calculateTotalMonthlyKwh, calculateEstimatedBill, enrichAppliance } fro
 import { getTariffForStratum } from '@/data/tariffs';
 import { formatCOP, formatKwh } from '@/utils/formatters';
 import { lookupModelByText } from '@/services/vision.service';
+import { useTourTarget } from '@/components/tutorial/TourTarget';
 import type { ApplianceWithComputed } from '@/types';
 
 interface AppliancesScreenProps {
@@ -33,6 +34,7 @@ export default function AppliancesScreen({
   onRemoveAppliance,
 }: AppliancesScreenProps) {
   const { theme } = useTheme();
+  const addButtonRef = useTourTarget('appliances.add');
 
   const [showAddModal, setShowAddModal] = useState(false);
 
@@ -69,7 +71,7 @@ export default function AppliancesScreen({
             <Text style={{ fontSize: 22, fontWeight: '700', color: theme.text }}>Electrodomésticos</Text>
             <Text style={{ fontSize: 13, color: theme.textMuted }}>{appliances.length} registrados</Text>
           </View>
-          <Button onPress={() => setShowAddModal(true)} fullWidth={false} style={{ paddingVertical: 10, paddingHorizontal: 16 }}>
+          <Button ref={addButtonRef} onPress={() => setShowAddModal(true)} fullWidth={false} style={{ paddingVertical: 10, paddingHorizontal: 16 }}>
             <Icon name="plus" size={16} color={theme.bg} />
             <Text style={{ color: theme.bg, fontWeight: '700', fontSize: 13 }}>Agregar</Text>
           </Button>

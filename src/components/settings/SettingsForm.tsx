@@ -7,6 +7,7 @@ import { View, TouchableOpacity, StyleProp, ViewStyle, ScrollView, KeyboardAvoid
 import { Text } from '@/components/ui/AppText';
 import { useTheme, FONT_SCALE_OPTIONS } from '@/styles/theme';
 import { useTutorial } from '@/components/tutorial/TutorialOverlay';
+import { useTourTarget } from '@/components/tutorial/TourTarget';
 import { Button, Input, Select } from '@/components/ui';
 import { getDepartmentOptions, getStratumOptions, getCompanyOptions } from '@/data/companies';
 import { getTariffForStratum, formatCOP } from '@/data/tariffs';
@@ -36,6 +37,9 @@ export const SettingsForm = ({
 }: SettingsFormProps) => {
   const { theme, fontScale, setFontScale, highContrast, setHighContrast } = useTheme();
   const { openTutorial } = useTutorial();
+  const themeToggleRef = useTourTarget('settings.theme');
+  const accessibilityRef = useTourTarget('settings.accessibility');
+  const tutorialRef = useTourTarget('settings.tutorial');
 
   const [editCity, setEditCity] = useState(profile.city);
   const [editEstrato, setEditEstrato] = useState(String(profile.estrato));
@@ -238,6 +242,7 @@ export const SettingsForm = ({
                 </View>
               </View>
               <TouchableOpacity
+                ref={themeToggleRef}
                 onPress={onToggleTheme}
                 accessibilityRole="switch"
                 accessibilityState={{ checked: darkMode }}
@@ -277,7 +282,7 @@ export const SettingsForm = ({
             <Text style={{ color: theme.textMuted, fontSize: 11, letterSpacing: 2, textTransform: 'uppercase', marginBottom: 10, fontFamily: 'monospace' }}>
               Tamaño del texto
             </Text>
-            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 20 }}>
+            <View ref={accessibilityRef} collapsable={false} style={{ flexDirection: 'row', gap: 8, marginBottom: 20 }}>
               {FONT_SCALE_OPTIONS.map(option => {
                 const active = fontScale === option.value;
                 return (
@@ -443,6 +448,7 @@ export const SettingsForm = ({
               Ayuda
             </Text>
             <TouchableOpacity
+              ref={tutorialRef}
               onPress={openTutorial}
               accessibilityRole="button"
               accessibilityLabel="Ver tutorial de la aplicación"

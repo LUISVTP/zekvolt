@@ -1,6 +1,6 @@
 // ─── src/components/tutorial/TutorialOverlay.tsx ──────────────────────
-// Recorrido guiado: resalta cada pestaña de la app y explica su función.
-// Se muestra la primera vez que el usuario entra y desde Ajustes.
+// Recorrido guiado: navega a cada pestaña, resalta sus botones y explica
+// su función. Se muestra la primera vez y desde Ajustes.
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import {
@@ -10,12 +10,14 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import Svg, { Defs, Mask, Rect } from 'react-native-svg';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '@/components/ui/AppText';
 import { Button } from '@/components/ui';
 import Icon, { IconName } from '@/components/icons/Icon';
 import { navigateToTab, type MainTabName } from '@/navigation/navigationRef';
+import { useTourTargets, type TourRect } from '@/components/tutorial/TourTarget';
 import { useTheme } from '@/styles/theme';
 
 const STORAGE_KEY = 'zekvolt/tutorial/completed';
@@ -25,6 +27,7 @@ const TAB_COUNT = 5;
 interface TourStep {
   icon: IconName;
   tab?: MainTabName;
+  targets?: string[];
   title: string;
   description: string;
 }
@@ -34,42 +37,47 @@ const STEPS: TourStep[] = [
     icon: 'bolt',
     title: 'Bienvenido a Zekvolt',
     description:
-      'Te voy a mostrar los apartados de la app uno por uno. Puedes salir cuando quieras y repetirlo desde Ajustes.',
+      'Te voy a mostrar los apartados y los botones principales de la app. Puedes salir cuando quieras y repetirlo desde Ajustes.',
   },
   {
     icon: 'activity',
     tab: 'Home',
+    targets: ['home.charts'],
     title: 'Inicio',
     description:
-      'Aquí ves tu factura estimada, el consumo diario y mensual, y los aparatos que más consumen. Con "Ver gráficas" ves la distribución del consumo.',
+      'Aquí ves tu factura estimada, el consumo diario y mensual, y los aparatos que más consumen. El botón resaltado abre las gráficas con el detalle por aparato.',
   },
   {
     icon: 'grid',
     tab: 'Appliances',
+    targets: ['appliances.add'],
     title: 'Aparatos',
     description:
-      'Agrega tus electrodomésticos con el botón "+ Agregar", por categoría, manualmente o buscando el modelo. También puedes ajustar horas y cantidad, o eliminarlos.',
+      'Con "+ Agregar" abres el catálogo para escoger un aparato, escribirlo manualmente o buscar su modelo. Desde cada tarjeta puedes eliminarlo.',
   },
   {
     icon: 'camera',
     tab: 'Scan',
+    targets: ['scan.capture', 'scan.gallery'],
     title: 'Escanear',
     description:
-      'Toma una foto de la etiqueta del aparato y la inteligencia artificial leerá su potencia. Si no se lee, te dará un valor estimado y podrás corregirlo.',
+      'Toma una foto de la etiqueta del aparato o elige una de tu galería. Después pulsa "Analizar" y la IA leerá la potencia.',
   },
   {
     icon: 'zap',
     tab: 'Meter',
+    targets: ['meter.input', 'meter.save'],
     title: 'Medidor',
     description:
-      'Registra la lectura de tu medidor eléctrico. La app la compara con la anterior para mostrarte cuánto consumiste y cuánto costó.',
+      'Escribe la lectura de tu medidor y pulsa "Guardar lectura". La app la compara con la anterior y te muestra el consumo del período.',
   },
   {
     icon: 'settings',
     tab: 'Settings',
+    targets: ['settings.theme', 'settings.accessibility', 'settings.tutorial'],
     title: 'Ajustes',
     description:
-      'Edita tu perfil, cambia el tema, el tamaño del texto, el alto contraste y repite este recorrido cuando quieras.',
+      'Cambia entre tema claro y oscuro, ajusta el tamaño del texto y el alto contraste, o repite este recorrido con "Ver tutorial".',
   },
   {
     icon: 'check',
@@ -159,25 +167,43 @@ function TourOverlay({
   const { theme } = useTheme();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const { measure } = useTourTargets();
+
+  const [measuredState, setMeasuredState] = useState<{ step: number; rects: TourRect[] }>({
+    step: -1,
+    rects: [],
+  });
 
   const current = STEPS[step];
   const isLast = step === STEPS.length - 1;
   const tabIndex = current.tab !== undefined ? TAB_INDEX[current.tab] : null;
 
-  // Cambiar a la pestaña del paso para que el usuario vea el apartado real
+  // Navegar a la pestaña del paso y medir los botones de esa pantalla
   useEffect(() => {
-    if (visible && current.tab) {
-      // Pequeño retardo para que la app esté montada al abrir el tutorial
-      const timer = setTimeout(() => navigateToTab(current.tab as MainTabName), 150);
-      return () => clearTimeout(timer);
+    if (!visible) return;
+
+    if (current.tab) {
+      navigateToTab(current.tab);
     }
-    return undefined;
-  }, [visible, step, current.tab]);
+
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      measure(current.targets ?? []).then(rects => {
+        if (!cancelled) setMeasuredState({ step, rects });
+      });
+    }, 500);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible, step]);
 
   if (!visible) return null;
 
   const tabWidth = width / TAB_COUNT;
-  const highlight =
+  const tabRect: TourRect | null =
     tabIndex !== null
       ? {
           x: tabIndex * tabWidth + 4,
@@ -186,6 +212,9 @@ function TourOverlay({
           height: TAB_BAR_HEIGHT + insets.bottom - 8,
         }
       : null;
+
+  const measured = measuredState.step === step ? measuredState.rects : [];
+  const highlights = [...(tabRect ? [tabRect] : []), ...measured];
 
   const next = () => {
     if (isLast) {
@@ -196,46 +225,80 @@ function TourOverlay({
     }
   };
 
+  // Colocar la tarjeta donde no tape lo resaltado
+  const lowestHighlight = highlights.reduce((max, rect) => Math.max(max, rect.y + rect.height), 0);
+  const placeTop = highlights.length > 0 && lowestHighlight > height * 0.55;
+
+  const cardPosition = !highlights.length
+    ? { flex: 1, justifyContent: 'center' as const, padding: 24 }
+    : placeTop
+      ? {
+          position: 'absolute' as const,
+          top: insets.top + 12,
+          left: 16,
+          right: 16,
+          maxHeight: height * 0.44,
+        }
+      : {
+          position: 'absolute' as const,
+          bottom: TAB_BAR_HEIGHT + insets.bottom + 12,
+          left: 16,
+          right: 16,
+          maxHeight: height * 0.44,
+        };
+
   return (
     <View style={StyleSheet.absoluteFill}>
-      {/* Fondo oscuro con hueco sobre la pestaña activa */}
-      {highlight ? (
-        <>
-          <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: highlight.y, backgroundColor: 'rgba(0,0,0,0.78)' }} />
-          <View style={{ position: 'absolute', top: highlight.y + highlight.height, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.78)' }} />
-          <View style={{ position: 'absolute', top: highlight.y, left: 0, width: highlight.x, height: highlight.height, backgroundColor: 'rgba(0,0,0,0.78)' }} />
-          <View style={{ position: 'absolute', top: highlight.y, left: highlight.x + highlight.width, right: 0, height: highlight.height, backgroundColor: 'rgba(0,0,0,0.78)' }} />
-          <View
-            style={{
-              position: 'absolute',
-              top: highlight.y - 2,
-              left: highlight.x - 2,
-              width: highlight.width + 4,
-              height: highlight.height + 4,
-              borderRadius: 12,
-              borderWidth: 2,
-              borderColor: theme.cyan,
-            }}
+      {/* Oscurecido con huecos en los elementos resaltados */}
+      {highlights.length > 0 ? (
+        <Svg width={width} height={height} style={StyleSheet.absoluteFill} pointerEvents="none">
+          <Defs>
+            <Mask id="tourMask">
+              <Rect x={0} y={0} width={width} height={height} fill="white" />
+              {highlights.map((rect, index) => (
+                <Rect
+                  key={`hole-${index}`}
+                  x={rect.x - 6}
+                  y={rect.y - 6}
+                  width={rect.width + 12}
+                  height={rect.height + 12}
+                  rx={12}
+                  fill="black"
+                />
+              ))}
+            </Mask>
+          </Defs>
+          <Rect
+            x={0}
+            y={0}
+            width={width}
+            height={height}
+            fill="rgba(0,0,0,0.42)"
+            mask="url(#tourMask)"
           />
-        </>
+          {highlights.map((rect, index) => (
+            <Rect
+              key={`border-${index}`}
+              x={rect.x - 6}
+              y={rect.y - 6}
+              width={rect.width + 12}
+              height={rect.height + 12}
+              rx={12}
+              fill="none"
+              stroke={theme.cyan}
+              strokeWidth={2}
+            />
+          ))}
+        </Svg>
       ) : (
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.78)' }]} />
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.5)' }]} />
       )}
 
+      {/* Bloquear toques en la app mientras dura el recorrido */}
+      <View style={StyleSheet.absoluteFill} onStartShouldSetResponder={() => true} />
+
       {/* Tarjeta del paso */}
-      <View
-        style={
-          highlight
-            ? {
-                position: 'absolute',
-                left: 16,
-                right: 16,
-                bottom: TAB_BAR_HEIGHT + insets.bottom + 16,
-                maxHeight: height * 0.62,
-              }
-            : { flex: 1, justifyContent: 'center', padding: 24 }
-        }
-      >
+      <View style={cardPosition}>
         <View
           accessibilityViewIsModal
           style={{
