@@ -2,7 +2,7 @@
 // Navegador raíz que maneja el estado de autenticación
 
 import { showAppAlert } from '@/components/ui/AppAlert';
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { SafeAreaView, StatusBar } from 'react-native';
 import { useTheme } from '@/styles/theme';
@@ -28,7 +28,11 @@ function RootNavigatorInner() {
   const [appliances, setAppliances] = useState<Appliance[]>([]);
   const [initializing, setInitializing] = useState(true);
 
+  const loadingUserRef = useRef<string | null>(null);
+
   const loadUserData = useCallback(async (userId: string) => {
+    if (loadingUserRef.current === userId) return;
+    loadingUserRef.current = userId;
     try {
       const { data: profileData, error: profileError } = await getProfile(userId);
       if (profileError) throw profileError;
@@ -51,6 +55,8 @@ function RootNavigatorInner() {
       setAuthInitial('Login');
       setAuthKey(key => key + 1);
       setScreen('auth');
+    } finally {
+      loadingUserRef.current = null;
     }
   }, []);
 
@@ -167,6 +173,7 @@ function RootNavigatorInner() {
           initialRouteName={authInitial}
           userId={pendingUserId ?? undefined}
           onSetupComplete={uid => loadUserData(uid)}
+          onAuthenticated={loadUserData}
         />
       ) : (
         <>

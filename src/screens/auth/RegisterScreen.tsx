@@ -18,7 +18,11 @@ import type { AuthStackParamList } from '@/types';
 
 type RegisterNavProp = NativeStackNavigationProp<AuthStackParamList, 'Register'>;
 
-export default function RegisterScreen() {
+interface RegisterScreenProps {
+  onAuthenticated?: (userId: string) => void;
+}
+
+export default function RegisterScreen({ onAuthenticated }: RegisterScreenProps) {
   const navigation = useNavigation<RegisterNavProp>();
   const { theme } = useTheme();
 
@@ -48,10 +52,14 @@ export default function RegisterScreen() {
     setErrorMsg('');
 
     try {
-      const { error, needsEmailConfirmation, alreadyRegistered } = await signUp(email.trim(), pass);
+      const { user, error, needsEmailConfirmation, alreadyRegistered } = await signUp(email.trim(), pass);
       if (error) throw error;
 
       await AsyncStorage.setItem('zekvolt/privacy/acceptedAt', new Date().toISOString()).catch(() => {});
+
+      if (user && !alreadyRegistered && !needsEmailConfirmation) {
+        onAuthenticated?.(user.id);
+      }
 
       if (alreadyRegistered) {
         showAppAlert(

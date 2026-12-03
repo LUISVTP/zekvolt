@@ -21,14 +21,23 @@ interface AuthNavigatorProps {
   initialRouteName?: 'Splash' | 'Login' | 'Setup';
   userId?: string;
   onSetupComplete?: (userId: string) => void;
+  onAuthenticated?: (userId: string) => void;
 }
 
-export function AuthNavigator({ initialRouteName = 'Splash', userId, onSetupComplete }: AuthNavigatorProps) {
+export function AuthNavigator({ initialRouteName = 'Splash', userId, onSetupComplete, onAuthenticated }: AuthNavigatorProps) {
   return (
     <AuthStack.Navigator initialRouteName={initialRouteName} screenOptions={{ headerShown: false }}>
       <AuthStack.Screen name="Splash" component={SplashRoute} />
-      <AuthStack.Screen name="Login" component={LoginScreen} />
-      <AuthStack.Screen name="Register" component={RegisterScreen} />
+      <AuthStack.Screen name="Login">
+        {(props: NativeStackScreenProps<AuthStackParamList, 'Login'>) => (
+          <LoginScreen {...props} onAuthenticated={onAuthenticated} />
+        )}
+      </AuthStack.Screen>
+      <AuthStack.Screen name="Register">
+        {(props: NativeStackScreenProps<AuthStackParamList, 'Register'>) => (
+          <RegisterScreen {...props} onAuthenticated={onAuthenticated} />
+        )}
+      </AuthStack.Screen>
       <AuthStack.Screen name="VerifyEmail" component={VerifyEmailScreen} />
       <AuthStack.Screen name="Setup">
         {(props: NativeStackScreenProps<AuthStackParamList, 'Setup'>) => (

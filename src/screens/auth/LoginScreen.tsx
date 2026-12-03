@@ -16,7 +16,11 @@ import type { AuthStackParamList } from '@/types';
 
 type LoginNavProp = NativeStackNavigationProp<AuthStackParamList, 'Login'>;
 
-export default function LoginScreen() {
+interface LoginScreenProps {
+  onAuthenticated?: (userId: string) => void;
+}
+
+export default function LoginScreen({ onAuthenticated }: LoginScreenProps) {
   const navigation = useNavigation<LoginNavProp>();
   const { theme } = useTheme();
 
@@ -49,9 +53,11 @@ export default function LoginScreen() {
     setErrorMsg('');
 
     try {
-      const { error } = await signIn(email.trim(), pass);
+      const { data, error } = await signIn(email.trim(), pass);
       if (error) throw error;
-      // Navegación automática via auth state change en App
+      if (data?.id) {
+        onAuthenticated?.(data.id);
+      }
     } catch (err) {
       const message = err instanceof ZekvoltError ? err.message : 'Error al iniciar sesión';
       setErrorMsg(message);
