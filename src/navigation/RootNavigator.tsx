@@ -2,7 +2,7 @@
 // Navegador raíz que maneja el estado de autenticación
 
 import { showAppAlert } from '@/components/ui/AppAlert';
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { SafeAreaView, StatusBar } from 'react-native';
 import { useTheme } from '@/styles/theme';
@@ -14,6 +14,24 @@ import type { Profile, Appliance, Session } from '@/types';
 import AuthNavigator from './AuthNavigator';
 import MainTabNavigator from './MainTabNavigator';
 import { navigationRef } from './navigationRef';
+
+// Navega al onboarding cuando el contenedor aún no está montado.
+function goToSetup(userId: string, attempt = 0) {
+  if (navigationRef.isReady()) {
+    try {
+      (navigationRef.reset as unknown as (state: object) => void)({
+        index: 0,
+        routes: [{ name: 'Setup', params: { userId } }],
+      });
+      return;
+    } catch {
+      // se reintenta abajo
+    }
+  }
+  if (attempt < 6) {
+    setTimeout(() => goToSetup(userId, attempt + 1), 150);
+  }
+}
 
 function RootNavigatorInner() {
   const { dark: darkMode } = useTheme();
@@ -28,11 +46,7 @@ function RootNavigatorInner() {
   const [appliances, setAppliances] = useState<Appliance[]>([]);
   const [initializing, setInitializing] = useState(true);
 
-  const loadingUserRef = useRef<string | null>(null);
-
   const loadUserData = useCallback(async (userId: string) => {
-    if (loadingUserRef.current === userId) return;
-    loadingUserRef.current = userId;
     try {
       const { data: profileData, error: profileError } = await getProfile(userId);
       if (profileError) throw profileError;
@@ -49,14 +63,13 @@ function RootNavigatorInner() {
         setPendingUserId(userId);
         setAuthKey(key => key + 1);
         setScreen('auth');
+        goToSetup(userId);
       }
     } catch (error) {
       console.error('Error loading user data:', error);
       setAuthInitial('Login');
       setAuthKey(key => key + 1);
       setScreen('auth');
-    } finally {
-      loadingUserRef.current = null;
     }
   }, []);
 
@@ -99,14 +112,6 @@ function RootNavigatorInner() {
       if (!mounted) return;
       setSession(newSession);
 
-      if (event === 'SIGNED_IN' && newSession) {
-        const userId = newSession.user.id;
-        setTimeout(() => {
-          if (mounted) {
-            void loadUserData(userId);
-          }
-        }, 0);
-      }
       if (event === 'SIGNED_OUT') {
         setProfile(null);
         setAppliances([]);

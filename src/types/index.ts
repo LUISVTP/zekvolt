@@ -102,7 +102,7 @@ export interface TariffCalculationResult {
 export type AuthStackParamList = {
   Login: undefined;
   Register: undefined;
-  Setup: undefined;
+  Setup: { userId: string };
   Splash: undefined;
   VerifyEmail: { email: string; type: 'signup' | 'recovery' };
 };

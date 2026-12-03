@@ -38,10 +38,18 @@ export function AuthNavigator({ initialRouteName = 'Splash', userId, onSetupComp
           <RegisterScreen {...props} onAuthenticated={onAuthenticated} />
         )}
       </AuthStack.Screen>
-      <AuthStack.Screen name="VerifyEmail" component={VerifyEmailScreen} />
+      <AuthStack.Screen name="VerifyEmail">
+        {(props: NativeStackScreenProps<AuthStackParamList, 'VerifyEmail'>) => (
+          <VerifyEmailScreen {...props} onAuthenticated={onAuthenticated} />
+        )}
+      </AuthStack.Screen>
       <AuthStack.Screen name="Setup">
         {(props: NativeStackScreenProps<AuthStackParamList, 'Setup'>) => (
-          <SetupScreen {...props} userId={userId} onSetupComplete={onSetupComplete} />
+          <SetupScreen
+            {...props}
+            userId={props.route.params?.userId ?? userId}
+            onSetupComplete={onSetupComplete}
+          />
         )}
       </AuthStack.Screen>
     </AuthStack.Navigator>

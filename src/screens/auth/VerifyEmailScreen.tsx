@@ -19,9 +19,11 @@ import {
 import { ZekvoltError } from '@/types';
 import type { AuthStackParamList } from '@/types';
 
-type VerifyEmailProps = NativeStackScreenProps<AuthStackParamList, 'VerifyEmail'>;
+type VerifyEmailProps = NativeStackScreenProps<AuthStackParamList, 'VerifyEmail'> & {
+  onAuthenticated?: (userId: string) => void;
+};
 
-export default function VerifyEmailScreen({ route, navigation }: VerifyEmailProps) {
+export default function VerifyEmailScreen({ route, navigation, onAuthenticated }: VerifyEmailProps) {
   const { email, type } = route.params;
   const { theme } = useTheme();
 
@@ -54,20 +56,26 @@ export default function VerifyEmailScreen({ route, navigation }: VerifyEmailProp
 
     try {
       if (isRecovery) {
-        const { error: verifyError } = await verifyRecoveryOtp(email, code.trim());
+        const { data: recoveredUser, error: verifyError } = await verifyRecoveryOtp(email, code.trim());
         if (verifyError) throw verifyError;
 
         const { error: passwordError } = await updatePassword(password);
         if (passwordError) throw passwordError;
+
+        if (recoveredUser?.id) {
+          onAuthenticated?.(recoveredUser.id);
+        }
 
         showAppAlert(
           'Contraseña actualizada',
           'Tu contraseña se cambió correctamente. Ya puedes usar Zekvolt con la nueva contraseña.'
         );
       } else {
-        const { error } = await verifySignupOtp(email, code.trim());
+        const { data: verifiedUser, error } = await verifySignupOtp(email, code.trim());
         if (error) throw error;
-        // El RootNavigator detecta la sesión y continúa con el onboarding
+        if (verifiedUser?.id) {
+          onAuthenticated?.(verifiedUser.id);
+        }
       }
     } catch (err) {
       setErrorMsg(err instanceof ZekvoltError ? err.message : 'No se pudo verificar el código.');
