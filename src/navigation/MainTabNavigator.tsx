@@ -30,7 +30,7 @@ interface MainTabNavigatorProps {
   onAddAppliance: (data: { name: string; hours: number; qty: number }) => Promise<boolean>;
   onRemoveAppliance: (id: string) => Promise<void>;
   onLogout: () => void;
-  onUpdateProfile: (profile: any) => void;
+  onUpdateProfile: (data: { city: string; estrato: number; company: string }) => Promise<void>;
 }
 
 export function MainTabNavigator({

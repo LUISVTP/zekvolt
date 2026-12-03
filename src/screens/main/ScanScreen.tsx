@@ -7,12 +7,12 @@ import { View, TextInput, TouchableOpacity, ScrollView} from 'react-native';
 import { Text } from '@/components/ui/AppText';
 import { useTheme } from '@/styles/theme';
 import { CameraView, VisionResult } from '@/components/camera';
-import { Button, Input } from '@/components/ui';
+import { Button, Input, Select } from '@/components/ui';
 import { Icon } from '@/components/icons';
 import { analyzeApplianceImage, lookupModelByText, validateManualWatts, getExpectedWattsForAppliance } from '@/services/vision.service';
 import { useCamera } from '@/hooks/useCamera';
 import { getTariffForStratum, formatCOP } from '@/data/tariffs';
-import { getDefaultHours, getExpectedWatts } from '@/data/appliances';
+import { APPLIANCES_DB, getDefaultHours, getExpectedWatts } from '@/data/appliances';
 import type { VisionResult as VisionResultType, WattValidationResult, ThemeColors } from '@/types';
 
 interface ScanScreenProps {
@@ -25,6 +25,8 @@ interface ScanScreenProps {
 }
 
 type CameraStep = 'idle' | 'result' | 'manual';
+
+const APPLIANCE_OPTIONS = Object.keys(APPLIANCES_DB).map(name => ({ value: name, label: name }));
 
 export default function ScanScreen({ profile, onAddAppliance }: ScanScreenProps) {
   const { theme, fontScale } = useTheme();
@@ -302,6 +304,7 @@ export default function ScanScreen({ profile, onAddAppliance }: ScanScreenProps)
       onGalleryPress={pickFromGallery}
       onAnalyzePress={analyzeImage}
       onRetake={() => setCapturedImage(null)}
+      onManualPress={() => { setVisionError(null); syncStep('manual'); }}
       error={visionError}
       onClose={goBackCamera}
       capturedImage={capturedImage}
@@ -381,29 +384,20 @@ const ManualForm = ({
           Ingresa los datos de tu electrodoméstico
         </Text>
 
-        {/* Selector de electrodoméstico - simplificado */}
-        <View style={{ marginBottom: 16 }}>
-          <Text style={{ color: theme.textMuted, fontSize: 11, letterSpacing: 2, textTransform: 'uppercase', marginBottom: 6, fontFamily: 'monospace' }}>
-            Electrodoméstico
-          </Text>
-          <View
-            style={{
-              backgroundColor: theme.card,
-              borderWidth: 1,
-              borderColor: theme.border,
-              borderRadius: 12,
-              paddingHorizontal: 14,
-              paddingVertical: 14,
-              flexDirection: 'row',
-              alignItems: 'center',
-            }}
-          >
-            <Text style={{ color: theme.text, fontSize: 15, fontWeight: '600', flex: 1 }}>
-              {manualName || 'Selecciona un electrodoméstico'}
-            </Text>
-            <Icon name="chevronRight" size={18} color={theme.textMuted} />
-          </View>
-        </View>
+        {/* Selector de electrodoméstico */}
+        <Select
+          label="Electrodoméstico"
+          icon="grid"
+          value={manualName}
+          onChange={name => {
+            setManualName(name);
+            setManualWatts(String(getExpectedWatts(name) ?? ''));
+            setManualHours(String(getDefaultHours(name)));
+            setWattWarning(null);
+          }}
+          options={APPLIANCE_OPTIONS}
+          placeholder="Selecciona un electrodoméstico"
+        />
 
         {/* Potencia */}
         <View style={{ marginBottom: 16 }}>

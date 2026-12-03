@@ -23,6 +23,7 @@ interface CameraViewProps {
   showFullscreen: boolean;
   isRescan?: boolean;
   onRetake: () => void;
+  onManualPress: () => void;
   error?: string | null;
 }
 
@@ -39,6 +40,7 @@ export const CameraView = ({
   showFullscreen,
   isRescan,
   onRetake,
+  onManualPress,
   error,
 }: CameraViewProps) => {
   const { theme } = useTheme();
@@ -197,7 +199,13 @@ export const CameraView = ({
         )}
 
         {error && (
-          <Text style={{ color: theme.red, fontSize: 13, textAlign: 'center' }}>{error}</Text>
+          <>
+            <Text style={{ color: theme.red, fontSize: 13, textAlign: 'center' }}>{error}</Text>
+            <Button variant="ghost" onPress={onManualPress} accessibilityLabel="Registrar el electrodoméstico manualmente">
+              <Icon name="edit" size={16} color={theme.cyan} />
+              <Text style={{ color: theme.cyan, fontSize: 14, fontWeight: '700' }}>Registrar manualmente</Text>
+            </Button>
+          </>
         )}
 
         <Text
@@ -211,8 +219,8 @@ export const CameraView = ({
           }}
         >
           {capturedImage
-            ? 'Presiona Analizar para identificar el electrodoméstico.'
-            : 'Apunta la cámara a la etiqueta técnica del electrodoméstico.'}
+            ? 'Presiona Analizar para identificar el electrodoméstico. La foto no se guarda.'
+            : 'Apunta la cámara a la etiqueta técnica. La foto se envía a NVIDIA para el análisis y no se guarda.'}
         </Text>
       </View>
     </View>

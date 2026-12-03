@@ -11,16 +11,14 @@ interface SettingsScreenProps {
   profile: Profile;
   userEmail: string;
   onLogout: () => void;
-  onUpdateProfile: (profile: Profile) => void;
+  onUpdateProfile: (data: { city: string; estrato: number; company: string }) => Promise<void>;
 }
 
 export default function SettingsScreen({ profile, userEmail, onLogout, onUpdateProfile }: SettingsScreenProps) {
   const { theme, dark: darkMode, toggle: onToggleTheme } = useTheme();
 
   const handleSaveProfile = async (data: { city: string; estrato: number; company: string }) => {
-    // La actualización real se hace en el componente SettingsForm
-    // Aquí solo propagamos el callback
-    onUpdateProfile({ ...profile, ...data });
+    await onUpdateProfile(data);
   };
 
   const handleChangePassword = async (newPassword: string) => {

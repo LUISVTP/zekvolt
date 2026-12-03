@@ -8,7 +8,7 @@ import { SafeAreaView, StatusBar } from 'react-native';
 import { useTheme } from '@/styles/theme';
 import { useTutorial } from '@/components/tutorial/TutorialOverlay';
 import { getSession, onAuthChange, signOut } from '@/services/auth.service';
-import { getProfile } from '@/services/profile.service';
+import { getProfile, updateProfile } from '@/services/profile.service';
 import { addAppliance, getAppliances, removeAppliance } from '@/services/appliance.service';
 import type { Profile, Appliance, Session } from '@/types';
 import AuthNavigator from './AuthNavigator';
@@ -134,9 +134,14 @@ function RootNavigatorInner() {
     await loadUserData(session.user.id);
   }, [session, loadUserData]);
 
-  const handleUpdateProfile = useCallback((newProfile: Profile) => {
-    setProfile(newProfile);
-  }, []);
+  const handleUpdateProfile = useCallback(async (data: { city: string; estrato: number; company: string }) => {
+    if (!session?.user.id) {
+      throw new Error('No hay una sesión activa.');
+    }
+    const { data: updated, error } = await updateProfile(session.user.id, data);
+    if (error) throw error;
+    if (updated) setProfile(updated);
+  }, [session]);
 
   // ─── Render según estado ──────────────────────────────────────────────
   if (screen === 'splash') {
