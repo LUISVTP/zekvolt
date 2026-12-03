@@ -16,7 +16,7 @@ type AnyRef = React.RefObject<unknown>;
 interface TourRegistryValue {
   register: (id: string, ref: AnyRef) => void;
   unregister: (id: string) => void;
-  measure: (ids: string[]) => Promise<TourRect[]>;
+  measure: (ids: string[]) => Promise<Record<string, TourRect>>;
 }
 
 const TourRegistryContext = createContext<TourRegistryValue | null>(null);
@@ -33,27 +33,21 @@ export function TourTargetProvider({ children }: { children: React.ReactNode }) 
   }, []);
 
   const measure = useCallback((ids: string[]) => {
-    return new Promise<TourRect[]>(resolve => {
+    return new Promise<Record<string, TourRect>>(resolve => {
       if (ids.length === 0) {
-        resolve([]);
+        resolve({});
         return;
       }
 
-      const found: { rect: TourRect; order: number }[] = [];
+      const found: Record<string, TourRect> = {};
       let pending = ids.length;
 
       const finish = () => {
         pending -= 1;
-        if (pending === 0) {
-          resolve(
-            found
-              .sort((a, b) => a.order - b.order)
-              .map(item => item.rect)
-          );
-        }
+        if (pending === 0) resolve(found);
       };
 
-      ids.forEach((id, order) => {
+      ids.forEach(id => {
         const node = refs.current[id]?.current as
           | { measureInWindow?: (cb: (x: number, y: number, width: number, height: number) => void) => void }
           | null
@@ -67,7 +61,7 @@ export function TourTargetProvider({ children }: { children: React.ReactNode }) 
         try {
           node.measureInWindow((x, y, width, height) => {
             if (width > 0 && height > 0) {
-              found.push({ rect: { x, y, width, height }, order });
+              found[id] = { x, y, width, height };
             }
             finish();
           });
